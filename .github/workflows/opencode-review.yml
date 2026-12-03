@@ -1,0 +1,44 @@
+# Action oficial legada (ver opencode.yml e README). Revisao automatica de PR
+# com o agente `revisor`. Nao use pull_request_target: o checkout seria do codigo
+# do fork com segredos disponiveis.
+name: opencode review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+jobs:
+  revisar:
+    if: |
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Revisar PR com o agente revisor
+        uses: anomalyco/opencode/github@github-v1.2.28
+        env:
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          model: ${{ vars.OPENCODE_MODEL }}
+          use_github_token: true
+          agent: revisor
+          prompt: |
+            Revise este pull request com foco em:
+            - bugs e regressoes;
+            - testes ausentes ou fracos;
+            - seguranca e permissoes.
+            Nao edite arquivos. Cite arquivo e linha e responda em portugues.
+            Se nao houver problema relevante, diga isso explicitamente.

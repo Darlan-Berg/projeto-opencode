@@ -178,4 +178,98 @@ explicitamente para chamar a tool.
 - Ferramenta boa tem nome claro, schema pequeno e efeito delimitado.
 - Testamos a logica sem rede e o protocolo com client in-memory.
 
-<!-- MODULOS 3 e 4 serao adicionados nas proximas etapas. -->
+---
+
+# Modulo 3 — CI/CD com GitHub Actions (5 min)
+
+## 1. CI classico local (1 min)
+
+```bash
+make demo-ci
+```
+
+Saida esperada:
+
+```text
+- ci.yml: ok; gatilhos: push, pull_request
+- opencode-review.yml: ok; gatilhos: pull_request
+- opencode.yml: ok; gatilhos: issue_comment, pull_request_review_comment
+...
+Workflows validados sem problemas.
+```
+
+O `ci.yml` roda em `push` para `main` e em todo `pull_request`: instala Python
+3.12 com cache de pip (`pyproject.toml`), roda `ruff check`,
+`ruff format --check` e `pytest -q`. Permissao unica: `contents: read`.
+
+## 2. Passos manuais (antes da demo)
+
+1. Crie o repositorio no GitHub e envie o projeto:
+   `git remote add origin git@github.com:SEU_USUARIO/agentes-lab.git` e
+   `git push -u origin main`.
+2. Em **Settings > Secrets and variables > Actions**, crie o secret
+   `OPENCODE_API_KEY` e a variable `OPENCODE_MODEL` (formato
+   `provedor/modelo`; os workflows nao tem default).
+3. Em **Settings > Actions > General**, permita workflows.
+4. (Opcional) Instale o app oficial legado em
+   <https://github.com/apps/opencode-agent>; o modo usado aqui e
+   `use_github_token: true`, que dispensa o app.
+
+> **Importante (dez/2026):** a action oficial do GitHub foi descontinuada em
+> 25/10/2026. Os workflows usam a ultima tag oficial `github-v1.2.28`
+> (`anomalyco/opencode/github`). Trate como legado: o CI classico continua
+> valendo e e a parte garantida da demo. Se a action parar de funcionar, o
+> workflow falha de forma isolada, sem derrubar `ci.yml`.
+
+## 3. Abrir o PR de demonstracao (2 min)
+
+```bash
+git switch -c demo/bug-2
+```
+
+No opencode, use o prompt bom `contexto/prompts/01-escopo-bom.md` para corrigir o
+BUG-2. Depois:
+
+```bash
+make test
+make lint
+git add -A
+git commit -m "fix: filtro de pendentes"
+git push -u origin demo/bug-2
+gh pr create --fill --title "Corrige filtro de tarefas pendentes"
+```
+
+Se nao tiver `gh`, abra o PR pela interface do GitHub.
+
+O que observar:
+
+- Check **CI / lint + pytest**: verde (ou vermelho se o agente quebrar algo).
+- Check **opencode review**: um comentario do agente `revisor`, somente leitura,
+  com bugs/testes/seguranca. O arquivo de compatibilidade
+  `.opencode/agent/revisor.md` existe porque a action legada procura o diretorio
+  no singular; a definicao V2 fica em `.opencode/agents/revisor.md`.
+- O job e pulado em PR de fork (protecao de segredos) e em draft.
+
+## 4. Comando `/oc` (1 min)
+
+Comente em uma issue ou PR (como owner/member/collaborator):
+
+```text
+/oc resuma os riscos deste diff e sugira um teste que falta
+```
+
+O workflow `opencode.yml` so dispara para `/oc` ou `/opencode` de pessoas com
+`author_association` OWNER, MEMBER ou COLLABORATOR, e responde usando o token do
+GitHub. Permissoes minimas: `contents: read`, `pull-requests: read`,
+`issues: write`.
+
+## 5. Seguranca (1 min)
+
+- Segredos so em `secrets`/`vars`; nunca no YAML.
+- Nao use `pull_request_target` com checkout do codigo do fork.
+- Fixe actions por versao/tag; `@latest` e `@main` sao bloqueados pelo validador.
+- Permissoes minimas por workflow; o validador exige bloco `permissions`.
+- Comentarios sao entrada nao confiavel: restrinja quem pode disparar e revise o
+  que o agente pode escrever.
+
+<!-- MODULO 4 sera adicionado na proxima etapa. -->
