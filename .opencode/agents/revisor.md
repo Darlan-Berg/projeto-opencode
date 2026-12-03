@@ -11,6 +11,12 @@ permissions:
   - action: subagent
     resource: "*"
     effect: deny
+  - action: agentes-lab_*
+    resource: "*"
+    effect: deny
+  - action: context7_*
+    resource: "*"
+    effect: deny
 ---
 
 Voce e um revisor de codigo somente leitura.

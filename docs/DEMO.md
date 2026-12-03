@@ -107,4 +107,75 @@ escopo. Contexto e orcamento, nao armazenamento infinito.
   superficie de acao e contexto.
 - Nao coloque segredos nem tutoriais gigantes no contexto permanente.
 
-<!-- MODULOS 2, 3 e 4 serao adicionados nas proximas etapas. -->
+---
+
+# Modulo 2 — MCP e ferramentas externas (5 min)
+
+## 1. Rodar o demo in-memory (1 min)
+
+```bash
+make demo-mcp
+```
+
+Saida esperada (resumida):
+
+```text
+Ferramentas expostas pelo MCP agentes-lab:
+  - listar_tarefas: Lista as tarefas do CLI...
+  - rodar_testes: Roda a suite pytest...
+  - info_projeto: Retorna versao, modulos, comandos...
+...
+{'result': []}
+...
+"ok": true,
+"resumo": "11 passed, 3 xfailed in 0.14s"
+```
+
+Fale: o opencode nao "adivinha" o projeto; ele chama ferramentas declaradas por
+um servidor MCP. O transporte e stdio e o SDK e o oficial `mcp` 2.x.
+
+## 2. Usar no opencode (2 min)
+
+Com `.venv` criado e `CONTEXT7_API_KEY` no ambiente (opcional para o Context7):
+
+```bash
+export CONTEXT7_API_KEY="sua-chave-gratuita"
+opencode
+```
+
+Peca, nesta ordem:
+
+```text
+Use a ferramenta info_projeto do servidor MCP agentes-lab e me diga quais
+bugs intencionais existem e onde esta a fonte deles. Nao leia arquivos.
+```
+
+```text
+Use rodar_testes do MCP agentes-lab e resuma em 2 linhas.
+```
+
+```text
+Consulte a documentacao atual do pytest com o MCP context7 e diga como
+marcar um teste como xfail. Cite a fonte.
+```
+
+Mostre a chamada de ferramenta na TUI. Se o modelo responder de memoria, diga
+explicitamente para chamar a tool.
+
+## 3. Custo e seguranca (2 min)
+
+- Cada definicao de ferramenta ocupa contexto em toda sessao; mantenha poucas e
+  curtas. Desabilite o que nao usa (`"disabled": true` no V2).
+- O Context7 exige chave gratuita; sem chave, desabilite o servidor.
+- Permissoes por ferramenta usam `<servidor>_<ferramenta>`; negue o que o agente
+  nao precisa.
+- Trate saida de ferramenta como entrada nao confiavel (prompt injection).
+- stdio nao e sandbox: o servidor roda com seus privilegios.
+
+## 4. Fechamento (30 s)
+
+- MCP padroniza tool/resource/prompt e permite integrar o agente ao mundo real.
+- Ferramenta boa tem nome claro, schema pequeno e efeito delimitado.
+- Testamos a logica sem rede e o protocolo com client in-memory.
+
+<!-- MODULOS 3 e 4 serao adicionados nas proximas etapas. -->
