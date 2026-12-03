@@ -10,7 +10,7 @@
     { "action": "shell", "resource": "git push*", "effect": "deny" },
     { "action": "shell", "resource": "git push --force*", "effect": "deny" },
     { "action": "shell", "resource": "rm -rf*", "effect": "deny" },
-    { "action": "shell", "resource": "curl*|sh*", "effect": "deny" }
+    { "action": "shell", "resource": "curl*", "effect": "deny" }
   ],
   "providers": {
     "ollama": {
