@@ -12,13 +12,25 @@
     { "action": "shell", "resource": "rm -rf*", "effect": "deny" },
     { "action": "shell", "resource": "curl*|sh*", "effect": "deny" }
   ],
+  "providers": {
+    "ollama": {
+      "settings": {
+        "baseURL": "http://localhost:11434/v1"
+      },
+      "models": {
+        "gemma4:12b": {
+          "name": "Gemma 4 12B (local)",
+          "limit": { "context": 65536, "output": 8192 }
+        }
+      }
+    }
+  },
   "mcp": {
     "servers": {
       "agentes-lab": {
         "type": "local",
         "command": [".venv/bin/python", "mcp/server.py"],
-        "cwd": ".",
-        "timeout": 120
+        "cwd": "."
       },
       "context7": {
         "type": "remote",

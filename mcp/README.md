@@ -58,8 +58,7 @@ sem subprocesso. O opencode usa o mesmo servidor via stdio.
       "agentes-lab": {
         "type": "local",
         "command": [".venv/bin/python", "mcp/server.py"],
-        "cwd": ".",
-        "timeout": 120
+        "cwd": "."
       },
       "context7": {
         "type": "remote",

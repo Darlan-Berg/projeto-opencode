@@ -272,4 +272,88 @@ GitHub. Permissoes minimas: `contents: read`, `pull-requests: read`,
 - Comentarios sao entrada nao confiavel: restrinja quem pode disparar e revise o
   que o agente pode escrever.
 
-<!-- MODULO 4 sera adicionado na proxima etapa. -->
+---
+
+# Modulo 4 — modelos locais com Ollama e Gemma 4 (5 min)
+
+## 1. Instalar e confirmar a tag (1 min)
+
+```bash
+curl -fsSL https://ollama.com/install.sh | sh
+ollama pull gemma4:12b
+ollama list
+ollama show gemma4:12b
+```
+
+Fale: `gemma4` existe, mas as tags reais sao `e2b`, `e4b`, `12b`, `26b`, `31b`.
+**Nao existe `gemma4:4b` nem `gemma4:27b`**. Confirme sempre com `ollama list`;
+tags mudam. `12b` pesa ~8 GB e e o recomendado para a demo; `e4b` e a opcao mais
+leve para CPU.
+
+## 2. Contexto (`num_ctx`) (1 min)
+
+O endpoint OpenAI do Ollama **nao** aceita `num_ctx` por requisicao. Suba o
+servidor com contexto maior ou crie uma variante:
+
+```bash
+OLLAMA_CONTEXT_LENGTH=65536 ollama serve
+# ou
+ollama create gemma4-64k -f local/Modelfile.example
+```
+
+Explique: o padrao e pequeno para agentes (a FAQ oficial cita 4096; a doc de
+context length varia com a VRAM). O `limit.context` do `opencode.json` e
+metadado, nao altera o `num_ctx` real.
+
+## 3. Selecionar no opencode (30 s)
+
+No opencode, abra `/models` e escolha `ollama/gemma4:12b` (ou
+`ollama/gemma4-64k`). O provider ja esta em `opencode.json` com
+`settings.baseURL = http://localhost:11434/v1`.
+
+## 4. Rodar o benchmark (2 min)
+
+```bash
+make demo-local
+```
+
+Se o Ollama nao estiver rodando, a saida e explicita e o comando termina bem:
+
+```text
+Ollama nao respondeu em http://localhost:11434/v1.
+...
+Nada executado. Preencha os slides com [PREENCHER apos rodar make demo-local].
+```
+
+Com Ollama no ar, a tabela mostra tarefa, OK, latencia, tokens e tokens/s, e um
+resumo por modelo. Compare com a nuvem (opcional):
+
+```bash
+export CLOUD_BASE_URL="https://api.exemplo.com/v1"
+export CLOUD_MODEL="modelo-da-nuvem"
+export CLOUD_API_KEY="..."
+make demo-local
+```
+
+Resultado real desta maquina: `[PREENCHER apos rodar make demo-local]` (Ollama
+nao estava instalado no momento da criacao).
+
+## 5. Fechamento (30 s)
+
+- Local: privacidade, custo zero, offline; qualidade/velocidade/contexto menores.
+- Nuvem: qualidade e contexto maiores; custo e dados fora da maquina.
+- Use local para dados sensiveis e tarefas simples; nuvem para raciocinio
+  complexo; combine os dois quando fizer sentido.
+- Rodar local nao dispensa permissoes: o agente continua executando ferramentas.
+
+## Checklist final da demo
+
+```bash
+make test
+make lint
+make demo-contexto
+make demo-mcp
+make demo-ci
+make demo-local
+```
+
